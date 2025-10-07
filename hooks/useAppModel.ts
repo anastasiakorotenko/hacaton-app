@@ -1,5 +1,6 @@
 import * as tf from "@tensorflow/tfjs";
 import { useEffect, useState } from "react";
+import * as FileSystem from "expo-file-system";
 import { Asset } from "expo-asset";
 
 export const useAppModel = () => {
@@ -14,32 +15,24 @@ export const useAppModel = () => {
         await tf.ready();
         console.log("✅ TensorFlow готов");
 
-        // 1️⃣ Загружаем JSON-модель
+        // 🔹 Находим путь до model.json
         const modelAsset = Asset.fromModule(require("../assets/model/model.json"));
         await modelAsset.downloadAsync();
-        const modelJsonResponse = await fetch(modelAsset.uri);
-        const modelJson = await modelJsonResponse.json();
+        const modelJsonPath = `${FileSystem.cacheDirectory}model.json`;
 
-        // 2️⃣ Загружаем файлы весов
-        const weightAsset1 = Asset.fromModule(require("../assets/model/group1-shard1of2.bin"));
-        const weightAsset2 = Asset.fromModule(require("../assets/model/group1-shard2of2.bin"));
-        await Promise.all([weightAsset1.downloadAsync(), weightAsset2.downloadAsync()]);
-
-        // 3️⃣ Конвертируем их в File для tf.loadGraphModel
-        const weights = await Promise.all([
-          fetch(weightAsset1.uri).then(res => res.blob()).then(blob => new File([blob], "group1-shard1of2.bin")),
-          fetch(weightAsset2.uri).then(res => res.blob()).then(blob => new File([blob], "group1-shard2of2.bin")),
-        ]);
-
-        // 4️⃣ Передаем tf.js JSON и веса
-        const model = await tf.loadGraphModel(
-          tf.io.browserFiles([
-            new File([JSON.stringify(modelJson)], "model.json", { type: "application/json" }),
-            ...weights,
-          ])
+        // 🔹 Копируем model.json во временную директорию
+        await FileSystem.writeAsStringAsync(
+          modelJsonPath,
+          JSON.stringify(require("../assets/model/model.json"))
         );
 
+        // 🔹 Загружаем модель прямо из assets URI
+        const modelUri = modelAsset.localUri || modelAsset.uri;
+        console.log("📂 Загружается модель из:", modelUri);
+
+        const model = await tf.loadGraphModel(modelUri);
         console.log("✅ Модель успешно загружена");
+
         setModel(model);
         setIsTfReady(true);
       } catch (err) {
