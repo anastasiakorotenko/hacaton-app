@@ -17,7 +17,7 @@ export default function RootLayout() {
 
           <View className="flex-1 bg-[#333333]">
             <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="index" />
             </Stack>
           </View>
 

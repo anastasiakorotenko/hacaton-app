@@ -1,6 +1,8 @@
 const { getDefaultConfig } = require("expo/metro-config");
-const { withNativeWind } = require('nativewind/metro');
- 
-const config = getDefaultConfig(__dirname)
- 
-module.exports = withNativeWind(config, { input: './app/globals.css' })
+
+const config = getDefaultConfig(__dirname);
+
+// Добавляем поддержку .bin и .json файлов из assets
+config.resolver.assetExts.push("bin", "json");
+
+module.exports = config;

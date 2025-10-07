@@ -10,7 +10,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomSheetHandle, BottomSheetProps } from "../../interfaces/types";
+import { BottomSheetHandle, BottomSheetProps } from "./../interfaces/types";
 
 const BottomSheetModal = forwardRef<BottomSheetHandle, BottomSheetProps>(
   (
